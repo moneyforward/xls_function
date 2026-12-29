@@ -34,6 +34,19 @@ After checking out the repo, run `bin/setup` to install dependencies. Then, run 
 
 To install this gem onto your local machine, run `bundle exec rake install`. To release a new version, update the version number in `version.rb`, and then run `bundle exec rake release`, which will create a git tag for the version, push git commits and tags, and push the `.gem` file to [rubygems.org](https://rubygems.org).
 
+## RBS signatures
+
+The `sig/` directory describes the module-level API and error/logger types. Custom parser and transform factories are represented by interfaces so they do not have to subclass the default implementations. Formula results remain `untyped` because user-defined functions and custom evaluators can return arbitrary Ruby objects. The implementation classes are not comprehensively typed yet.
+
+RBS is optional; it is not a runtime dependency. With the project dependencies and RBS installed, validate the signatures and exercise the public API contracts:
+
+```sh
+rbs -I sig validate
+rbs -I sig test --target XlsFunction --target XlsFunction::ErrorValue --target XlsFunction::DefaultLogger ruby -Ilib spec/rbs_smoke.rb
+```
+
+The smoke check prints `Public API signature runtime smoke: passed` when it completes.
+
 ## Contributing
 
 Bug reports and pull requests are welcome on GitHub at https://github.com/moneyforward/xls_function. This project is intended to be a safe, welcoming space for collaboration, and contributors are expected to adhere to the [code of conduct](./CODE_OF_CONDUCT.md).
