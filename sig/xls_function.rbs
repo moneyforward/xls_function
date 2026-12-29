@@ -1,0 +1,65 @@
+module XlsFunction
+  VERSION: String
+
+  # A custom evaluator or user-defined function can return an arbitrary value.
+  type context = Hash[Symbol, untyped]
+  type function_info = { class: String?, proc: Proc, description: untyped }
+
+  interface _Parser
+    def parse: (String) -> untyped
+  end
+
+  interface _Evaluable
+    def evaluate: () -> untyped
+  end
+
+  interface _Transform
+    def apply: (untyped, context) -> _Evaluable
+  end
+
+  interface _Logger
+    def write: (untyped) -> untyped
+  end
+
+  def self.evaluate: (_ToS source, **untyped context) -> untyped
+  def self.parser: () -> _Parser
+  def self.use_parser_factory: () ?{ () -> _Parser } -> Proc?
+  def self.transform: () -> _Transform
+  def self.use_transform_factory: () ?{ () -> _Transform } -> Proc?
+  def self.verbose: () -> untyped
+  def self.verbose=: (untyped) -> untyped
+  def self.logger: () -> _Logger
+  def self.logger=: (_Logger) -> _Logger
+  def self.locale=: (String | Symbol | nil) -> (String | Symbol | nil)
+  def self.current_locale: () -> Symbol
+  def self.functions: () -> Hash[String, function_info]
+  def self.class_dictionary: () -> Hash[untyped, Class]
+
+  class Error < StandardError
+  end
+
+  class EvaluationError < StandardError
+  end
+
+  class ErrorValue < String
+    attr_reader error_info: String
+
+    def initialize: (?String, ?String) -> void
+    def to_s: () -> String
+    def error?: () -> true
+    def self.value!: (?String) -> ErrorValue
+    def self.num!: (?String) -> ErrorValue
+    def self.na: (?String) -> ErrorValue
+    def self.div0!: (?String) -> ErrorValue
+  end
+
+  class DefaultLogger
+    def write: (untyped log) -> untyped
+  end
+
+  ERROR_VALUE: String
+  ERROR_NUM: String
+  ERROR_NA: String
+  ERROR_DIV0: String
+  ERRORS: Array[String]
+end
